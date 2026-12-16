@@ -360,13 +360,10 @@ export default function RootPage() {
       const isCoachingTemp = !!res.coaching_temp
       const isTrainingTemp = !!res.training_temp
       setCoachingTemp(isCoachingTemp || isTrainingTemp)
-      // Auto-fill for coaching OR internal-training temp phones — the
-      // whole point of surfacing the OTP in-app is to skip the copy-
-      // paste dance for the tester. Only fires when backend explicitly
-      // flags the phone as an active-session temp; real logins on
-      // non-prod (dev_otp mode) still show the badge but don't auto-
-      // fill to preserve the manual test flow.
-      if ((isCoachingTemp || isTrainingTemp) && res.dev_otp) setOtp(res.dev_otp)
+      // 2026-12-16 per team: display-only, no auto-fill. The trainee
+      // reads the OTP from the badge and types it (same convention as
+      // how they'd read a real SMS). Keeps the test loop realistic.
+      if (isCoachingTemp && res.dev_otp) setOtp(res.dev_otp)
       setStage('otp'); setResend(30); setOtpEpoch(e => e + 1)
     } catch (err) {
       // 2026-10-16 — Coaching archived phones get a dedicated screen
@@ -1249,7 +1246,7 @@ export default function RootPage() {
                 const isCoachingTemp = !!r.coaching_temp
                 const isTrainingTemp = !!r.training_temp
                 setCoachingTemp(isCoachingTemp || isTrainingTemp)
-                if ((isCoachingTemp || isTrainingTemp) && r.dev_otp) setOtp(r.dev_otp)
+                if (isCoachingTemp && r.dev_otp) setOtp(r.dev_otp)
                 setResend(30); setOtpEpoch(e => e + 1)
               })}
               disabled={resend > 0}
