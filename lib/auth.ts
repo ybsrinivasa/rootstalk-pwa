@@ -65,7 +65,9 @@ export interface PWAUser {
   share_cross_dealer_purchases?: boolean;
 }
 
-export async function requestOtp(phone: string): Promise<{ dev_otp?: string; coaching_temp?: boolean }> {
+export async function requestOtp(
+  phone: string,
+): Promise<{ dev_otp?: string; coaching_temp?: boolean; training_temp?: boolean }> {
   const { data } = await api.post("/auth/request-otp", { phone });
   return data;
 }
