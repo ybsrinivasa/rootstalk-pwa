@@ -141,6 +141,19 @@ export default function RoleSwitcherDrawer({ open, onClose, onSwitch, activeRole
     activeRole === 'FACILITATOR' ||
     !!user?.facilitator_declared_at
 
+  // 2026-12-17 — Internal Training lock: while the user is in an
+  // ACTIVE training session, only the roles the CA assigned to them
+  // (plus implicit FARMER) are usable. The others appear locked with
+  // a 🔒 so the trainee can't wander into irrelevant role setup flows
+  // during training. CA role-edits (patch_student) propagate here on
+  // the next /auth/me refresh.
+  function isLockedByTraining(candidate: string): boolean {
+    const tc = user?.training_context
+    if (!tc) return false  // Not in training — no lock
+    if (candidate === 'FARMER') return false  // FARMER always implicit
+    return !tc.assigned_roles.includes(candidate)
+  }
+
   function isBlockedByExclusivity(candidate: string): 'DEALER' | 'FACILITATOR' | null {
     // Coaching Sandbox bypass — students need to practise
     // cross-role scenarios (farmer sends order to their own
@@ -319,6 +332,7 @@ export default function RoleSwitcherDrawer({ open, onClose, onSwitch, activeRole
           const isActive = role === activeRole
           const roleIsSetUp = isRoleSetUp(role)
           const blockedBy = isBlockedByExclusivity(role)
+          const trainingLocked = isLockedByTraining(role)
           let label: string
           if (isActive) label = tRole(ROLE_LABEL_KEY[role])
           else if (roleIsSetUp) label = t(SWITCH_LABEL_KEY[role])
@@ -340,17 +354,21 @@ export default function RoleSwitcherDrawer({ open, onClose, onSwitch, activeRole
               key={role}
               icon={iconPath}
               label={label}
-              color={isActive ? C.primary : (blockedBy ? C.textSecond : C.textPrimary)}
-              subLabel={blockedBy ? t('exclusivityHint', {
-                otherRole: blockedBy === 'DEALER' ? tRole('dealer') : tRole('facilitator'),
-              }) : undefined}
-              onClick={() => handleRoleClick(role)}
+              color={isActive ? C.primary : ((blockedBy || trainingLocked) ? C.textSecond : C.textPrimary)}
+              subLabel={
+                trainingLocked ? 'Not assigned in this training session'
+                : blockedBy ? t('exclusivityHint', {
+                    otherRole: blockedBy === 'DEALER' ? tRole('dealer') : tRole('facilitator'),
+                  })
+                : undefined
+              }
+              onClick={() => { if (!trainingLocked) handleRoleClick(role) }}
               trailing={isActive ? (
                 <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold"
                   style={{ background: C.primary + '1A', color: C.primary }}>
                   {t('activeBadge')}
                 </span>
-              ) : blockedBy ? (
+              ) : (trainingLocked || blockedBy) ? (
                 <span className="text-[18px] font-light" style={{ color: C.textSecond }}>🔒</span>
               ) : !roleIsSetUp ? (
                 <span className="text-[12px]" style={{ color: C.textSecond }}>{t('setupHint')}</span>
