@@ -7,6 +7,7 @@ import PushNotificationSetup from "@/components/PushNotificationSetup";
 import InstallPrompt from "@/components/InstallPrompt";
 import InstallBanner from "@/components/InstallBanner";
 import CoachingBanner from "@/components/CoachingBanner";
+import TrainingBanner from "@/components/TrainingBanner";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -70,6 +71,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 student always knows they're in practice mode. Renders
                 nothing for non-students. */}
             <CoachingBanner />
+            {/* Internal Training (spec v0.3, 2026-12-16) — amber banner
+                when the user is a trainee in an ACTIVE session. Same
+                pattern as CoachingBanner (purple), distinct colour so
+                the contexts never visually confuse. Renders nothing
+                for non-trainees. */}
+            <TrainingBanner />
             <div className="app-scroll">{children}</div>
             {/* FCM permission + token registration + foreground
                 toast. Mounted at layout scope so every authenticated

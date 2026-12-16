@@ -100,7 +100,7 @@ export default function PWAHeader({
           // hide under the ribbon. CoachingBanner publishes the var
           // on <html>; content padding-top on .app-scroll bumps in
           // lockstep so page bodies still clear the header.
-          top: 'var(--coaching-banner-h, 0px)',
+          top: 'calc(var(--coaching-banner-h, 0px) + var(--training-banner-h, 0px))',
           background: colour,
           paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
         }}>

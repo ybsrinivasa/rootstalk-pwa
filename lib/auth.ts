@@ -44,6 +44,21 @@ export interface PWAUser {
     workspace_client_id: string;
     assigned_pwa_roles: string[];
   } | null;
+  // 2026-12-16 — Internal Training (spec v0.3). Non-null for a user
+  // who is a trainee in an ACTIVE session. Drives the amber training
+  // banner + role switcher. DRAFT / ENDED sessions return null here
+  // so the banner disappears automatically.
+  training_context?: {
+    session_id: string;
+    session_name: string;
+    session_ends_at: string | null;
+    real_client_id: string;
+    real_client_name: string;
+    workspace_client_id: string | null;
+    assigned_roles: string[];  // subset of FACILITATOR / DEALER / FARM_PUNDIT; FARMER implicit
+    trainee_name: string;
+    is_existing_user: boolean;
+  } | null;
   // 2026-09-09 — Farmer privacy toggle for the dealer's Farmer
   // Ledger "Purchased From Another Dealer" rows. Default false.
   // Farmer flips it via /auth/me/profile.
