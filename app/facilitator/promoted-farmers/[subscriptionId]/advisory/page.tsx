@@ -1047,11 +1047,32 @@ function FacilitatorAdvisoryViewContent() {
   // 2026-11-28 — Cluster navigation state. See dealer page for
   // canonical comment. Only meaningful on advisory_only_mode subs.
   const [clusterOffset, setClusterOffset] = useState<number>(0)
+  // 2026-12-16 — Advisory-only mode is a per-sub flag. Resolve it
+  // UPFRONT (before deciding cluster vs today) via a one-shot fetch
+  // of /facilitator/promoted-farmers. Mirrors the farmer PWA's two-
+  // step. Null = unresolved; the advisory fetch waits until this is
+  // known. Prevents the "first load always calls /today" trap that
+  // hid overlapping timelines on advisory-only subs.
+  const [advisoryOnlyMode, setAdvisoryOnlyMode] = useState<boolean | null>(null)
 
   useEffect(() => {
     if (!getToken()) { router.replace('/register'); return }
+    api.get<{ subscription_id: string; advisory_only_mode?: boolean }[]>(
+      '/facilitator/promoted-farmers',
+    )
+      .then(r => {
+        const row = r.data.find(x => x.subscription_id === subscriptionId)
+        setAdvisoryOnlyMode(!!row?.advisory_only_mode)
+      })
+      .catch(() => setAdvisoryOnlyMode(false))  // default to /today on probe failure
+  }, [router, subscriptionId])
+
+  useEffect(() => {
+    if (!getToken()) { router.replace('/register'); return }
+    // Wait for the advisory_only_mode probe to resolve.
+    if (advisoryOnlyMode === null) return
     if (day === null) setLoading(true)
-    const useCluster = day?.advisory_only_mode === true
+    const useCluster = advisoryOnlyMode === true
     const url = useCluster
       ? `/promoter/assignments/${subscriptionId}/cluster?offset=${clusterOffset}`
       : `/promoter/assignments/${subscriptionId}/today`
@@ -1081,7 +1102,7 @@ function FacilitatorAdvisoryViewContent() {
       .finally(() => setLoading(false))
     // Omit `day` from deps — see canonical comment in dealer page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router, subscriptionId, t, clusterOffset])
+  }, [router, subscriptionId, t, clusterOffset, advisoryOnlyMode])
 
   if (loading) {
     return (
