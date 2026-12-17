@@ -161,6 +161,9 @@ export default function RoleSwitcherDrawer({ open, onClose, onSwitch, activeRole
     // concern doesn't apply inside an isolated coaching workspace.
     // Backend `/auth/me/claim-role` mirrors this bypass.
     if (user?.coaching_context) return null
+    // 2026-12-17 — Internal Training bypass. Same rationale as
+    // coaching. Backend /auth/me/claim-role mirrors.
+    if (user?.training_context) return null
 
     // "Already holds candidate role" bypass only applies when the
     // candidate role is FULLY SET UP. If it's granted (userRoles has

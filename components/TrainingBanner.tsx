@@ -15,7 +15,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { getUser, PWAUser } from '@/lib/auth'
+import { getUser, refreshUser, PWAUser } from '@/lib/auth'
 
 
 const BANNER_HEIGHT_PX = 36
@@ -31,6 +31,11 @@ export default function TrainingBanner() {
 
   useEffect(() => {
     setUser(getUser())
+    // 2026-12-17 — Force one /auth/me refresh on mount so trainees
+    // whose localStorage was cached BEFORE training_context started
+    // landing (e.g. logged in on an older build) pick up the context.
+    // Without this, the banner never shows for those users.
+    void refreshUser().then(() => setUser(getUser())).catch(() => {})
     const t = setInterval(() => setUser(getUser()), 3000)
     return () => clearInterval(t)
   }, [])
