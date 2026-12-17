@@ -377,15 +377,6 @@ function SubscribeFlow() {
     setError('')
     try {
       const { data: order } = await api.post(`/farmer/subscriptions/${subscription.id}/payment/create-order`)
-      // 2026-12-17 — Internal Training short-circuit. When the farmer
-      // is a trainee in a training workspace, backend flips the sub to
-      // ACTIVE server-side and returns `bypass: true` instead of a
-      // Razorpay order. Skip the checkout sheet entirely — no real
-      // money moves in training.
-      if (order?.bypass) {
-        setStage('done')
-        return
-      }
       const options = {
         key: order.key_id,
         amount: order.amount,
