@@ -40,8 +40,14 @@ api.interceptors.response.use(
       !isUnauthedAuthEndpoint &&
       typeof window !== "undefined"
     ) {
-      const detail = error.response?.data?.detail || "";
-      const isSessionEnded = detail.includes("another device");
+      const rawDetail = error.response?.data?.detail;
+      const detailStr =
+        typeof rawDetail === "string"
+          ? rawDetail
+          : typeof rawDetail?.message === "string"
+            ? rawDetail.message
+            : "";
+      const isSessionEnded = detailStr.includes("another device");
       sessionStorage.setItem(
         "rt_pwa_session_ended",
         isSessionEnded ? "another_device" : "expired"
