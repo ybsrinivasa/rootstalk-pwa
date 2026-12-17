@@ -1,8 +1,8 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getUser, getActiveRoles, logout } from '@/lib/auth'
+import { getUser, getActiveRoles, logout, refreshUser } from '@/lib/auth'
 import AppMark from '@/components/AppMark'
 
 interface Props {
@@ -97,7 +97,16 @@ export default function RoleSwitcherDrawer({ open, onClose, onSwitch, activeRole
   const pathname = usePathname()
   const t = useTranslations('roleSwitcher')
   const tRole = useTranslations('role')
-  const user = getUser()
+  // 2026-12-17 — Use state so a refreshUser on open can push fresh
+  // data into the render. Without this, cached localStorage from
+  // pre-training_context logins kept the drawer's training lock /
+  // exclusivity bypass silent.
+  const [user, setUser] = useState(getUser())
+  useEffect(() => {
+    if (!open) return
+    setUser(getUser())
+    void refreshUser().then(() => setUser(getUser())).catch(() => {})
+  }, [open])
   const userRoles = getActiveRoles(user)
   const [showAbout, setShowAbout] = useState(false)
 
