@@ -15,7 +15,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { getUser, refreshUser, PWAUser } from '@/lib/auth'
+import { getUser, getToken, refreshUser, PWAUser } from '@/lib/auth'
 
 
 const BANNER_HEIGHT_PX = 36
@@ -35,7 +35,15 @@ export default function TrainingBanner() {
     // whose localStorage was cached BEFORE training_context started
     // landing (e.g. logged in on an older build) pick up the context.
     // Without this, the banner never shows for those users.
-    void refreshUser().then(() => setUser(getUser())).catch(() => {})
+    //
+    // CRITICAL: only fire if a token exists. On the login / landing
+    // screens there's no token — /auth/me 401s — axios 401 interceptor
+    // redirects to "/" — TrainingBanner re-mounts → re-fires → infinite
+    // redirect loop ("page jumps" symptom). Hit on first deploy; guard
+    // added same-day.
+    if (getToken()) {
+      void refreshUser().then(() => setUser(getUser())).catch(() => {})
+    }
     const t = setInterval(() => setUser(getUser()), 3000)
     return () => clearInterval(t)
   }, [])

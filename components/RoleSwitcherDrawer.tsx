@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getUser, getActiveRoles, logout, refreshUser } from '@/lib/auth'
+import { getUser, getActiveRoles, getToken, logout, refreshUser } from '@/lib/auth'
 import AppMark from '@/components/AppMark'
 
 interface Props {
@@ -105,7 +105,11 @@ export default function RoleSwitcherDrawer({ open, onClose, onSwitch, activeRole
   useEffect(() => {
     if (!open) return
     setUser(getUser())
-    void refreshUser().then(() => setUser(getUser())).catch(() => {})
+    // Guard against unauthenticated refreshUser → 401 → loop
+    // (same hazard that hit TrainingBanner).
+    if (getToken()) {
+      void refreshUser().then(() => setUser(getUser())).catch(() => {})
+    }
   }, [open])
   const userRoles = getActiveRoles(user)
   const [showAbout, setShowAbout] = useState(false)
