@@ -41,7 +41,7 @@ export default function ShareLinkPage() {
   useEffect(() => {
     if (!getToken()) { router.replace('/'); return }
     api.get<PaymentRequest>(`/farmer/payment-requests/${paymentRequestId}`)
-      .then(r => {
+      .then(async r => {
         setReq(r.data)
         if (r.data.short_url) {
           QRCode.toDataURL(r.data.short_url, {
@@ -51,13 +51,29 @@ export default function ShareLinkPage() {
             color: { dark: '#1F2937', light: '#FFFFFF' },
           }).then(setQrDataUrl).catch(() => setQrDataUrl(''))
         }
+        // 2026-12-18 — Safety net for the share-link webhook not firing.
+        // If the backend's PENDING payment-request is actually PAID on
+        // Razorpay (webhook signature mismatch, retry queue, etc), the
+        // reconcile endpoint picks it up and flips the sub ACTIVE.
+        // Only called on PENDING open — PAID/CANCELLED rows bypass.
+        if (r.data.status === 'PENDING' && r.data.subscription_id) {
+          try {
+            const { data: rec } = await api.post<{ status: string }>(
+              `/farmer/subscriptions/${r.data.subscription_id}/payment/reconcile`
+            )
+            if (rec?.status === 'ACTIVE') {
+              router.replace('/home')
+              return
+            }
+          } catch { /* silent — QR screen stays usable */ }
+        }
       })
       .catch(err => {
         const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail
         setError(detail || t('errorLoad'))
       })
       .finally(() => setLoading(false))
-  }, [paymentRequestId, router])
+  }, [paymentRequestId, router, t])
 
   async function copyLink() {
     if (!req?.short_url) return

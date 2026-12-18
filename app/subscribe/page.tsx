@@ -247,6 +247,20 @@ function SubscribeFlow() {
           router.replace('/home')
           return
         }
+        // 2026-12-18 — Resume-time reconcile. Catches the "farmer paid
+        // earlier but Razorpay handler callback dropped" case: if
+        // Razorpay captured the money, backend flips the sub ACTIVE
+        // here before the farmer sees the Payment screen again.
+        try {
+          const { data: r } = await api.post<{ status: string }>(
+            `/farmer/subscriptions/${sub.id}/payment/reconcile`
+          )
+          if (r?.status === 'ACTIVE') {
+            if (!cancelled) router.replace('/home')
+            return
+          }
+        } catch { /* silent — fall through to Payment screen */ }
+        if (cancelled) return
         // Load the company for the payment-screen header + Razorpay
         // prefill context.
         try {
@@ -371,12 +385,31 @@ function SubscribeFlow() {
     } finally { setBusy(false) }
   }
 
+  // 2026-12-18 — Safety net for Razorpay's handler callback not firing
+  // (browser close / network blip / app background during the redirect).
+  // Backend /payment/reconcile fetches the order (or any PENDING share-
+  // link) directly from Razorpay — if captured, flips WAITLISTED → ACTIVE
+  // server-side. Idempotent; called from handler fallback + ondismiss.
+  const reconcilePayment = useCallback(async (subId: string) => {
+    try {
+      const { data } = await api.post<{ status: string }>(
+        `/farmer/subscriptions/${subId}/payment/reconcile`
+      )
+      if (data?.status === 'ACTIVE') {
+        setStage('done')
+        return true
+      }
+    } catch { /* non-fatal; farmer stays on Payment screen */ }
+    return false
+  }, [])
+
   // ── Razorpay payment ───────────────────────────────────────────────────────
   const openRazorpay = useCallback(async () => {
     if (!subscription) return
     setError('')
     try {
       const { data: order } = await api.post(`/farmer/subscriptions/${subscription.id}/payment/create-order`)
+      const subId = subscription.id
       const options = {
         key: order.key_id,
         amount: order.amount,
@@ -394,13 +427,25 @@ function SubscribeFlow() {
         theme: { color: '#3A7D44' },
         handler: async (response: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => {
           try {
-            await api.post(`/farmer/subscriptions/${subscription.id}/payment/verify`, {
+            await api.post(`/farmer/subscriptions/${subId}/payment/verify`, {
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_order_id: response.razorpay_order_id,
               razorpay_signature: response.razorpay_signature,
             })
             setStage('done')
-          } catch { setError(t('errors.paymentVerifyFailed')) }
+          } catch {
+            // Primary verify failed — fall back to server-side reconcile
+            // via Razorpay fetch. Covers signature-check hiccups.
+            const ok = await reconcilePayment(subId)
+            if (!ok) setError(t('errors.paymentVerifyFailed'))
+          }
+        },
+        modal: {
+          // 2026-12-18 — Farmer closed the sheet (back button / tap-outside
+          // / OS-killed). If Razorpay captured payment anyway, reconcile
+          // activates the sub; if not, the farmer stays on the Payment
+          // screen to try again. Silent on failure.
+          ondismiss: () => { void reconcilePayment(subId) },
         },
       }
       new window.Razorpay(options).open()
@@ -408,7 +453,7 @@ function SubscribeFlow() {
       const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail
       setError(msg || t('errors.paymentInit'))
     }
-  }, [subscription, user, t])
+  }, [subscription, user, t, company, reconcilePayment])
 
   // ── Staging-only bypass — skip Razorpay entirely ────────────────────────────
   // Razorpay TEST mode rejects real UPI handles so demos can't flip
