@@ -271,6 +271,14 @@ export default function RoleSwitcherDrawer({ open, onClose, onSwitch, activeRole
 
         <div className="h-px mx-5" style={{ background: C.divider }} />
 
+        {/* 2026-12-18 — Wrap everything between header and bottom safe-area
+            in a scrollable column. On tall screens the `flex-1` spacer
+            below still pushes sign-out to the bottom; on short screens
+            (lower-resolution phones with a tall nav / gesture bar) the
+            overflow-y-auto kicks in so sign-out stays reachable instead
+            of hiding behind the device footer. */}
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+
         {/* ── Primary navigation ── */}
         <div className="py-2">
           <MenuRow
@@ -431,6 +439,8 @@ export default function RoleSwitcherDrawer({ open, onClose, onSwitch, activeRole
             onClick={() => logout()}
           />
         </div>
+
+        </div> {/* /scrollable column */}
 
         <div style={{ height: 'env(safe-area-inset-bottom)' }} />
       </div>
