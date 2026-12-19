@@ -613,21 +613,27 @@ function SubscribeFlow() {
   // back to the shared resolver (which UUID-safes and de-slugs).
   const cropDisplay = cropId ? cropDisplayName(cropId, cropName) : ''
 
-  // 2026-11-24 — Advisory-Only Mode clients (e.g. SMS Grow) charge
-  // a per-client subscription fee (company.subscription_fee_paise)
-  // that overrides the platform-wide user.subscription_amount_inr.
-  // Previously only the Payment step honoured this; the Confirm
-  // step + delegate-sent messages fell back to the stale platform
-  // default (₹199) and showed a price the farmer never actually paid.
-  // Keep this helper as the SINGLE source for every advisory-price
-  // render so a future override (e.g. per-package pricing) has one
-  // place to change.
-  const subscriptionPriceRupees =
-    company?.advisory_only_mode
-    && company.subscription_fee_paise !== null
-    && company.subscription_fee_paise !== undefined
-      ? Math.round(company.subscription_fee_paise / 100)
-      : (user?.subscription_amount_inr ?? 199)
+  // 2026-12-19 — Two-tier pricing. The exact subscribe fee is
+  // base (SA-set platform_settings) + markup (CA-set per-crop) + any
+  // workspace override (training ₹1, coaching ₹0). Resolved by the
+  // backend's /farmer/subscribe-price endpoint so the display matches
+  // whatever Razorpay will actually charge. Fetched on every change
+  // to (clientId, cropId); falls back to the generic user base until
+  // the fetch resolves.
+  const [previewPriceRupees, setPreviewPriceRupees] = useState<number | null>(null)
+  useEffect(() => {
+    if (!clientId) { setPreviewPriceRupees(null); return }
+    let cancelled = false
+    api.get<{ total_rupees: number }>('/farmer/subscribe-price', {
+      params: { client_id: clientId, crop_cosh_id: cropId || undefined },
+    })
+      .then(r => { if (!cancelled) setPreviewPriceRupees(r.data.total_rupees) })
+      .catch(() => { if (!cancelled) setPreviewPriceRupees(null) })
+    return () => { cancelled = true }
+  }, [clientId, cropId])
+
+  const subscriptionPriceRupees = previewPriceRupees
+    ?? (user?.subscription_amount_inr ?? 199)
 
   return (
     <>
