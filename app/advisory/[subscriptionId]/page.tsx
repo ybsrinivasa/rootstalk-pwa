@@ -590,21 +590,35 @@ function computeNpkDosageLine(
 // Author tools store a unit as its own Element row with
 // element_type ending in `_UNIT` (e.g. DOSAGE / DOSAGE_UNIT pair).
 // "Dosage Unit" should never appear as its own label to the
-// farmer — fold it back onto the preceding non-unit sibling so
-// the dosage card reads "Dosage: 5 ml" instead of "Dosage: 5"
-// + "Dosage Unit: ml".
+// farmer — fold it back onto its BASE sibling so the dosage card
+// reads "Dosage: 5 ml" instead of "Dosage: 5" + "Dosage Unit: ml".
+//
+// 2026-12-21 — pair by element_type (strip `_UNIT` suffix → match
+// base), not by positional adjacency. YB-reported bug: MANURES stores
+// elements as DOSAGE(0), COMMON_NAME(1), DOSAGE_UNIT(2) — non-adjacent.
+// Old positional merge attached kg/acre to COMMON_NAME, which then got
+// hidden as redundant with the practice headline, so the unit vanished
+// from the PWA. Base-type pairing is robust to any display_order.
 type ElementWithUnit = Element & { trailing_unit?: string }
 function mergeUnitElements(elements: Element[]): ElementWithUnit[] {
+  // First pass: index unit values by their stripped base type.
+  const unitByBase: Record<string, string> = {}
+  for (const el of elements) {
+    const type = (el.element_type || '').toUpperCase()
+    if (!type.endsWith('_UNIT')) continue
+    const base = type.slice(0, -'_UNIT'.length)
+    const unitLabel = el.value || (el.cosh_ref && !isUuid(el.cosh_ref) ? el.cosh_ref : '') || ''
+    if (base && unitLabel) unitByBase[base] = unitLabel
+  }
+  // Second pass: emit non-unit rows, attaching matched unit from the
+  // index. Drop standalone `_UNIT` rows regardless of whether a base
+  // was found — "Dosage Unit" as its own label is never farmer-facing.
   const out: ElementWithUnit[] = []
   for (const el of elements) {
-    const isUnitRow = (el.element_type || '').toUpperCase().endsWith('_UNIT')
-    if (isUnitRow && out.length > 0) {
-      const unitLabel = el.value || (el.cosh_ref && !isUuid(el.cosh_ref) ? el.cosh_ref : '') || ''
-      if (unitLabel) out[out.length - 1].trailing_unit = unitLabel
-      // either way, suppress the standalone *_UNIT row
-      continue
-    }
-    out.push({ ...el })
+    const type = (el.element_type || '').toUpperCase()
+    if (type.endsWith('_UNIT')) continue
+    const unit = unitByBase[type]
+    out.push(unit ? { ...el, trailing_unit: unit } : { ...el })
   }
   return out
 }

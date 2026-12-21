@@ -233,16 +233,26 @@ function timelineDateLabel(from: string | null, to: string | null, locale: strin
 }
 
 type ElementWithUnit = Element & { trailing_unit?: string }
+// 2026-12-21 — mirror the fix in app/advisory/[subscriptionId]/page.tsx:
+// pair units by element_type base (`DOSAGE_UNIT` → `DOSAGE`), not
+// positional adjacency. MANURES stores DOSAGE(0), COMMON_NAME(1),
+// DOSAGE_UNIT(2) — non-adjacent — so positional merge attached kg/acre
+// to COMMON_NAME which then got hidden, dropping the unit.
 function mergeUnitElements(elements: Element[]): ElementWithUnit[] {
+  const unitByBase: Record<string, string> = {}
+  for (const el of elements) {
+    const type = (el.element_type || '').toUpperCase()
+    if (!type.endsWith('_UNIT')) continue
+    const base = type.slice(0, -'_UNIT'.length)
+    const unitLabel = el.value || (el.cosh_ref && !isUuid(el.cosh_ref) ? el.cosh_ref : '') || ''
+    if (base && unitLabel) unitByBase[base] = unitLabel
+  }
   const out: ElementWithUnit[] = []
   for (const el of elements) {
-    const isUnitRow = (el.element_type || '').toUpperCase().endsWith('_UNIT')
-    if (isUnitRow && out.length > 0) {
-      const unitLabel = el.value || (el.cosh_ref && !isUuid(el.cosh_ref) ? el.cosh_ref : '') || ''
-      if (unitLabel) out[out.length - 1].trailing_unit = unitLabel
-      continue
-    }
-    out.push({ ...el })
+    const type = (el.element_type || '').toUpperCase()
+    if (type.endsWith('_UNIT')) continue
+    const unit = unitByBase[type]
+    out.push(unit ? { ...el, trailing_unit: unit } : { ...el })
   }
   return out
 }

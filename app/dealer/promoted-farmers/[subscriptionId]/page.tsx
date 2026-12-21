@@ -243,9 +243,23 @@ function renderElements(
   // 2026-11-28 — Returns `type` too so the UI can style BRAND_NAME /
   // MANUFACTURER with the amber-locked-brand accent on brand-locked
   // practices (mirror of farmer /advisory render).
+  // 2026-12-21 — pair `_UNIT` by base element_type, not positional
+  // adjacency. MANURES stores DOSAGE(0)/COMMON_NAME(1)/DOSAGE_UNIT(2) —
+  // non-adjacent — so prev-sibling attach would attach kg/acre to
+  // COMMON_NAME (which this view may or may not have filtered first);
+  // base-type pairing is robust to any display_order or filter order.
+  const unitByBase: Record<string, string> = {}
+  for (const e of elements) {
+    const type = (e.element_type || '').toUpperCase()
+    if (!type.endsWith('_UNIT')) continue
+    const base = type.slice(0, -'_UNIT'.length)
+    const raw = (e.value ?? '').toString()
+    if (base && raw && !isUuid(raw)) unitByBase[base] = raw
+  }
   const out: { label: string; value: string; type: string }[] = []
   for (const e of elements) {
     const type = (e.element_type || '').toUpperCase()
+    if (type.endsWith('_UNIT')) continue
     if (advisoryOnly) {
       if (ADVISORY_ONLY_HIDDEN_ELEMENT_TYPES.has(type)) continue
     } else {
@@ -254,15 +268,11 @@ function renderElements(
     }
     const valueStr = (e.value ?? '').toString()
     if (!valueStr) continue
-    if (type.endsWith('_UNIT')) {
-      const prev = out[out.length - 1]
-      if (prev) prev.value = `${prev.value} ${valueStr}`
-      continue
-    }
     const label = elementLabel(type)
     const value = isUuid(valueStr) ? '' : valueStr
     if (!value) continue
-    out.push({ label, value, type })
+    const unit = unitByBase[type]
+    out.push({ label, value: unit ? `${value} ${unit}` : value, type })
   }
   return out
 }
