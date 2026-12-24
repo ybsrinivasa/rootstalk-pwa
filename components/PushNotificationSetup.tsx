@@ -55,6 +55,13 @@ export default function PushNotificationSetup() {
   const [snoozed, setSnoozed] = useState<boolean>(false)
   const [asking, setAsking] = useState(false)
   const [toast, setToast] = useState<{ title: string; body: string; clickAction?: string } | null>(null)
+  // 2026-12-24 — Gate render on post-mount. The banner's showBanner
+  // derivation depends on `getAuthToken()` + `typeof window` which
+  // return different values SSR vs client, so a bare render triggers
+  // React #418 (hydration mismatch — server renders nothing, client
+  // renders the banner div on the first pass).
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
   const registerAttempted = useRef(false)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -159,9 +166,9 @@ export default function PushNotificationSetup() {
   // still in 'default' (never asked), and they haven't snoozed
   // within the last week.
   const showBanner =
+    mounted &&
     permission === 'default' &&
     !snoozed &&
-    typeof window !== 'undefined' &&
     !!getAuthToken()
 
   return (
