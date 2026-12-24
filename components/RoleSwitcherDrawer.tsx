@@ -101,7 +101,12 @@ export default function RoleSwitcherDrawer({ open, onClose, onSwitch, activeRole
   // data into the render. Without this, cached localStorage from
   // pre-training_context logins kept the drawer's training lock /
   // exclusivity bypass silent.
-  const [user, setUser] = useState(getUser())
+  // 2026-12-24 — Initialize to null and hydrate via useEffect so SSR
+  // and the first client render both see null (prevents React #418
+  // hydration mismatch — getUser() returns null on server, real user
+  // on client, and useState's initializer runs once per pass).
+  const [user, setUser] = useState<ReturnType<typeof getUser>>(null)
+  useEffect(() => { setUser(getUser()) }, [])
   useEffect(() => {
     if (!open) return
     setUser(getUser())

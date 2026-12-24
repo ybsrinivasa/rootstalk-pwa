@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser } from '@/lib/auth'
+import { getToken, getUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import RecipientLookupCard, { type RecipientLookupResult } from '@/components/RecipientLookupCard'
 import ConfirmSendOrderSheet, { recipientLabel } from '@/components/ConfirmSendOrderSheet'
@@ -216,7 +216,7 @@ export default function FarmerForwardSeedPage() {
     }
   }
 
-  const farmerUser = getUser()
+  const farmerUser = useAuthUser()
   const mapOrigin = (() => {
     if (locSource === 'current' && currentCoords) return currentCoords
     if (farmerUser?.gps_lat && farmerUser?.gps_lng) {

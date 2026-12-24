@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser } from '@/lib/auth'
+import { getToken, getUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import RecipientLookupCard, { type RecipientLookupResult } from '@/components/RecipientLookupCard'
 import ClientCropChip from '@/components/ClientCropChip'
@@ -146,7 +146,7 @@ export default function OrderingScreenPage() {
     finally { setRefetchingRecipients(false) }
   }
 
-  const farmerUser = getUser()
+  const farmerUser = useAuthUser()
   const mapOrigin = (() => {
     if (locSource === 'current' && currentCoords) return currentCoords
     if (farmerUser?.gps_lat && farmerUser?.gps_lng) {

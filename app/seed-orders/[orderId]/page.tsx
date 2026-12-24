@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser } from '@/lib/auth'
+import { getToken, getUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import api from '@/lib/api'
 import { cropDisplayName } from '@/lib/crop-name'
@@ -247,7 +247,7 @@ export default function FarmerSeedOrderDetailPage() {
     } finally { setRefetchingRecipients(false) }
   }
 
-  const farmerUser = getUser()
+  const farmerUser = useAuthUser()
   const mapOrigin = (() => {
     if (locSource === 'current' && currentCoords) return currentCoords
     if (farmerUser?.gps_lat && farmerUser?.gps_lng) {

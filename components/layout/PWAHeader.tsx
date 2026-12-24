@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getUser, ROLE_COLOURS } from '@/lib/auth'
+import { useAuthUser, ROLE_COLOURS } from '@/lib/auth'
 import { getLanguage, changeLanguage } from '@/lib/language'
 import api from '@/lib/api'
 import AppMark from '@/components/AppMark'
@@ -46,7 +46,7 @@ export default function PWAHeader({
   back?: BackProp
 }) {
   void title  // unused since 2026-05-20
-  const user = getUser()
+  const user = useAuthUser()
   const router = useRouter()
   const tCommon = useTranslations('common')
   const tHeader = useTranslations('header')

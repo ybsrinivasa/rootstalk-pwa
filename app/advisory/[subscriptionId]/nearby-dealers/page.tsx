@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser } from '@/lib/auth'
+import { getToken, getUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import BottomNav from '@/components/layout/BottomNav'
 import api from '@/lib/api'
@@ -125,7 +125,7 @@ export default function NearbyDealersPage() {
     finally { setRefetching(false) }
   }
 
-  const farmerUser = getUser()
+  const farmerUser = useAuthUser()
   const mapOrigin = (() => {
     if (locSource === 'current' && currentCoords) return currentCoords
     if (farmerUser?.gps_lat && farmerUser?.gps_lng) {
