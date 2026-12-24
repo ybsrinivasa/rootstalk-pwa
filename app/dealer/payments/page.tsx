@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import Script from 'next/script'
-import { getToken, getUser } from '@/lib/auth'
+import {  getToken, getUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import ExitOnDoubleBack from '@/components/ExitOnDoubleBack'
 import BottomNav from '@/components/layout/BottomNav'
@@ -33,7 +33,7 @@ const COLOUR = '#7D4196'
 
 export default function DealerPaymentsPage() {
   const router = useRouter()
-  const user = getUser()
+  const user = useAuthUser()
   const t = useTranslations('dealer.payments')
   const [requests, setRequests] = useState<PaymentRequest[]>([])
   const [loading, setLoading] = useState(true)

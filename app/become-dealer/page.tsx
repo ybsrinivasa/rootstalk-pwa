@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser, getActiveRoles, refreshUser } from '@/lib/auth'
+import {  getToken, getUser, getActiveRoles, refreshUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import api from '@/lib/api'
 
@@ -17,7 +17,7 @@ import api from '@/lib/api'
 export default function BecomeDealerPage() {
   const router = useRouter()
   const t = useTranslations('becomeDealer')
-  const user = getUser()
+  const user = useAuthUser()
   const roles = getActiveRoles(user)
   // STRICT "already a dealer" — only true if the role row is present.
   // A widened check here would early-return into /dealer/profile for

@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import Script from 'next/script'
-import { getToken, getUser } from '@/lib/auth'
+import {  getToken, getUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import ShopLedChip from '@/components/ShopLedChip'
 import api from '@/lib/api'
@@ -119,7 +119,7 @@ export default function SubscribePage() {
 function SubscribeFlow() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const user = getUser()
+  const user = useAuthUser()
   const t = useTranslations('subscribe')
   const tLocation = useTranslations('location')
   const tCommon = useTranslations('common')

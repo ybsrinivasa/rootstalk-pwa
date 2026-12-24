@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import api from "./api";
 
 export interface PWAUser {
@@ -122,6 +123,26 @@ export function getUser(): PWAUser | null {
   if (typeof window === "undefined") return null;
   try { return JSON.parse(localStorage.getItem("rt_pwa_user") || ""); }
   catch { return null; }
+}
+
+/**
+ * 2026-12-24 — SSR-safe wrapper around getUser() for use in 'use client'
+ * component render bodies. Calling getUser() directly in a component
+ * body causes a React hydration mismatch (error #418): the server
+ * renders with null (no localStorage), the client renders with the
+ * actual user, React 19 + Next.js 16.5+ strict hydration catches the
+ * divergence and complains. This hook returns null on the first render
+ * (matches the SSR pass) then fills in the real user after mount via
+ * useEffect — eliminating the mismatch.
+ *
+ * Use this ANYWHERE you'd write `const user = getUser()` at the top of
+ * a component. The downside: one-frame flash where UI thinks there's
+ * no user before it updates — in practice invisible to the farmer.
+ */
+export function useAuthUser(): PWAUser | null {
+  const [user, setUser] = useState<PWAUser | null>(null)
+  useEffect(() => { setUser(getUser()) }, [])
+  return user
 }
 
 /** Re-fetch /auth/me and overwrite the cached user. Used after a

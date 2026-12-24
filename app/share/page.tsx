@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import QRCode from 'qrcode'
 import PWAHeader from '@/components/layout/PWAHeader'
-import { getUser } from '@/lib/auth'
+import {  getUser, useAuthUser } from '@/lib/auth'
 
 // One-tap "help a farmer install rootsTALK.in" surface. Accessible
 // from every role's header (the QR icon between the app title and
@@ -39,7 +39,7 @@ export default function SharePage() {
   const [toast, setToast] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const user = getUser()
+  const user = useAuthUser()
   const activeRole =
     (typeof window !== 'undefined' ? localStorage.getItem('rt_active_role') : null) ||
     user?.pwa_roles?.[0] ||

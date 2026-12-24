@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser, refreshUser } from '@/lib/auth'
+import {  getToken, getUser, refreshUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import ExitOnDoubleBack from '@/components/ExitOnDoubleBack'
 import RoleSwitcherDrawer from '@/components/RoleSwitcherDrawer'
@@ -13,7 +13,7 @@ const COLOUR = '#7D4196'
 
 export default function DealerHomePage() {
   const router = useRouter()
-  const user = getUser()
+  const user = useAuthUser()
   const t = useTranslations('dealer.home')
   const tTrain = useTranslations('training')
   const [pendingCount, setPendingCount] = useState(0)

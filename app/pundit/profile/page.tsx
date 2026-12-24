@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser } from '@/lib/auth'
+import {  getToken, getUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import BottomNav from '@/components/layout/BottomNav'
 import api from '@/lib/api'
@@ -77,7 +77,7 @@ function ChipList({ items, palette = 'colour', emptyLabel }: {
 export default function PunditProfilePage() {
   const router = useRouter()
   const t = useTranslations('pundit.profile')
-  const user = getUser()
+  const user = useAuthUser()
   const [profile, setProfile] = useState<PunditProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [phoneHidden, setPhoneHidden] = useState(false)

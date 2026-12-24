@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser, refreshUser } from '@/lib/auth'
+import {  getToken, getUser, refreshUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import RoleSwitcherDrawer from '@/components/RoleSwitcherDrawer'
 import api from '@/lib/api'
@@ -53,7 +53,7 @@ const COLOUR = '#7D4E00'
 export default function FacilitatorProfilePage() {
   const router = useRouter()
   const t = useTranslations('facilitator.profile')
-  const user = getUser()
+  const user = useAuthUser()
   const [declared, setDeclared] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)

@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser } from '@/lib/auth'
+import {  getToken, getUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import ExitOnDoubleBack from '@/components/ExitOnDoubleBack'
 import BottomNav from '@/components/layout/BottomNav'
@@ -56,7 +56,7 @@ function MailIcon() {
 export default function PunditHomePage() {
   const router = useRouter()
   const t = useTranslations('pundit.home')
-  const user = getUser()
+  const user = useAuthUser()
   const [queries, setQueries] = useState<QuerySummary[]>([])
   const [companies, setCompanies] = useState<Company[]>([])
   const [clientInfos, setClientInfos] = useState<Record<string, ClientInfo>>({})

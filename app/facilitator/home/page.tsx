@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser, refreshUser } from '@/lib/auth'
+import {  getToken, getUser, refreshUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import ExitOnDoubleBack from '@/components/ExitOnDoubleBack'
 import RoleSwitcherDrawer from '@/components/RoleSwitcherDrawer'
@@ -15,7 +15,7 @@ export default function FacilitatorHomePage() {
   const router = useRouter()
   const t = useTranslations('facilitator.home')
   const tTrain = useTranslations('training')
-  const user = getUser()
+  const user = useAuthUser()
   const [pendingCount, setPendingCount] = useState(0)
   const [paymentCount, setPaymentCount] = useState(0)
   const [promotedCount, setPromotedCount] = useState(0)

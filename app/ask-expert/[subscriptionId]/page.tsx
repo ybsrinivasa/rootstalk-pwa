@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, FormEvent } from 'react'
 import Script from 'next/script'
 import { useRouter, useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser } from '@/lib/auth'
+import {  getToken, getUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import ClientCropChip from '@/components/ClientCropChip'
 import api from '@/lib/api'
@@ -40,7 +40,7 @@ export default function AskExpertPage() {
   const router = useRouter()
   const t = useTranslations('askExpert')
   const tSeverity = useTranslations('askExpert.severity')
-  const user = getUser()
+  const user = useAuthUser()
   const [submitting, setSubmitting] = useState(false)
   const [uploading, setUploading] = useState<'photo' | 'audio' | null>(null)
   const [error, setError] = useState('')

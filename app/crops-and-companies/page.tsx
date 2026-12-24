@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser } from '@/lib/auth'
+import {  getToken, getUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import RoleSwitcherDrawer from '@/components/RoleSwitcherDrawer'
 import api from '@/lib/api'
@@ -37,7 +37,7 @@ interface DiscoverResponse {
 
 export default function CropsAndCompaniesPage() {
   const router = useRouter()
-  const user = getUser()
+  const user = useAuthUser()
   const t = useTranslations('farmerCropsAndCompanies')
   const [data, setData] = useState<DiscoverResponse | null>(null)
   const [loading, setLoading] = useState(true)

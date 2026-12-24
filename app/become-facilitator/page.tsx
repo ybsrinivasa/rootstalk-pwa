@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { getToken, getUser, getActiveRoles, refreshUser } from '@/lib/auth'
+import {  getToken, getUser, getActiveRoles, refreshUser, useAuthUser } from '@/lib/auth'
 import PWAHeader from '@/components/layout/PWAHeader'
 import api from '@/lib/api'
 
@@ -17,7 +17,7 @@ import api from '@/lib/api'
 export default function BecomeFacilitatorPage() {
   const router = useRouter()
   const t = useTranslations('becomeFacilitator')
-  const user = getUser()
+  const user = useAuthUser()
   const roles = getActiveRoles(user)
   // STRICT "already a facilitator" — only the role row satisfies it.
   // A widened check here would early-return for users with leftover
