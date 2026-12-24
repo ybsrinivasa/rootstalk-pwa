@@ -3839,27 +3839,9 @@
   },
   "privacyPolicy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: April 2026",
+    "lastUpdated": "Last updated: 24 December 2026",
     "externalTitle": "Read the full policy on eywa.farm",
-    "externalSubtitle": "eywa.farm/privacy — opens in your browser",
-    "sections": {
-      "collectTitle": "What we collect",
-      "collectBody": "We collect your mobile phone number (for login and verification), your name, your location (state, district, and GPS coordinates), and your farm-related information including crop subscriptions and advisory records. We also collect queries you raise to agricultural experts and responses received.",
-      "useTitle": "How we use your data",
-      "useBody": "Your phone number is used only for login. Your location helps us find nearby dealers, facilitators, and relevant advisories. Your crop and advisory records are used to deliver personalised agricultural guidance. Your queries are shared with the agricultural experts you choose to contact. We do not sell your data to any third party.",
-      "shareTitle": "Data sharing",
-      "shareBody": "Your name and phone number may be visible to dealers and facilitators when you place orders through the app. Your crop records are visible to your company's advisory team. Queries you submit are visible to the FarmPundit expert assigned to handle them. No data is shared outside RootsTalk without your consent.",
-      "locationTitle": "Location data",
-      "locationBody": "GPS coordinates are collected when you choose to share them. They are used to find nearby dealers and facilitators. You can decline GPS access — the app will use your registered district instead. You can update or clear your GPS data at any time from your Profile.",
-      "retentionTitle": "Data retention",
-      "retentionBody": "Your data is retained for as long as your account is active. If you delete your account, your personal information is anonymised within 30 days. Crop advisory records may be retained in anonymised form for agricultural research purposes.",
-      "rightsTitle": "Your rights",
-      "rightsBody": "Under the Digital Personal Data Protection Act 2023 (India), you have the right to access your data, correct inaccurate information, and request deletion of your account and data. You can delete your account at any time from the Profile screen.",
-      "securityTitle": "Security",
-      "securityBody": "All data is encrypted in transit and at rest. Login is secured with OTP verification. We do not store plain-text passwords. Access to your data is limited to authorised personnel of Neytiri Eywafarm Agritech Private Limited.",
-      "contactTitle": "Contact us",
-      "contactBody": "For any privacy-related queries, contact us at: support@eywa.farm or visit eywa.farm. Neytiri Eywafarm Agritech Private Limited, India."
-    }
+    "externalSubtitle": "eywa.farm/privacy — opens in your browser"
   },
   "helpTips": {
     "title": "Help & Tips",

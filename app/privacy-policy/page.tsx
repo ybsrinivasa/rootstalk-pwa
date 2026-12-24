@@ -14,16 +14,6 @@ export default function PrivacyPolicyPage() {
   const searchParams = useSearchParams()
   const backTarget = ROLE_HOME[searchParams.get('role') || ''] || '/home'
   const t = useTranslations('privacyPolicy')
-  const sections: { titleKey: 'collectTitle' | 'useTitle' | 'shareTitle' | 'locationTitle' | 'retentionTitle' | 'rightsTitle' | 'securityTitle' | 'contactTitle'; bodyKey: 'collectBody' | 'useBody' | 'shareBody' | 'locationBody' | 'retentionBody' | 'rightsBody' | 'securityBody' | 'contactBody' }[] = [
-    { titleKey: 'collectTitle',    bodyKey: 'collectBody' },
-    { titleKey: 'useTitle',        bodyKey: 'useBody' },
-    { titleKey: 'shareTitle',      bodyKey: 'shareBody' },
-    { titleKey: 'locationTitle',   bodyKey: 'locationBody' },
-    { titleKey: 'retentionTitle',  bodyKey: 'retentionBody' },
-    { titleKey: 'rightsTitle',     bodyKey: 'rightsBody' },
-    { titleKey: 'securityTitle',   bodyKey: 'securityBody' },
-    { titleKey: 'contactTitle',    bodyKey: 'contactBody' },
-  ]
   return (
     <div className="min-h-screen bg-[#F7F5F0]">
       {/* Header */}
@@ -52,13 +42,6 @@ export default function PrivacyPolicyPage() {
             </div>
           </div>
         </a>
-
-        {sections.map(section => (
-          <div key={section.titleKey} className="bg-white rounded-2xl p-5 border border-[#DDD0B8]">
-            <h3 className="font-semibold text-[#6B3F1F] mb-2">{t(`sections.${section.titleKey}`)}</h3>
-            <p className="text-[#7A8C7E] text-sm leading-relaxed">{t(`sections.${section.bodyKey}`)}</p>
-          </div>
-        ))}
       </div>
     </div>
   )
