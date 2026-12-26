@@ -47,14 +47,21 @@ export default function CropsAndCompaniesPage() {
 
   useEffect(() => {
     if (!getToken()) { router.replace('/'); return }
-    if (!user?.district_cosh_id) { setLoading(false); return }
+    // 2026-12-26 — `user` is null on the first render (useAuthUser
+    // hydrates from localStorage via useEffect to avoid React #418
+    // hydration mismatch). Treat null as "waiting for hydration"
+    // and bail silently; the effect re-fires once user populates
+    // because `user` is in the deps array below. Only after user
+    // is non-null do we gate on district_cosh_id.
+    if (user === null) return
+    if (!user.district_cosh_id) { setLoading(false); return }
     api.get<DiscoverResponse>(
       `/farmer/discover/crops-and-companies?district_cosh_id=${encodeURIComponent(user.district_cosh_id)}`,
     ).then(r => setData(r.data))
       .catch(() => {})
       .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router])
+  }, [router, user])
 
   // Cross-filter locally — no extra round-trips on every tap. When
   // a crop is selected, the visible crops collapse to that one and

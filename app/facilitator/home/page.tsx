@@ -37,8 +37,15 @@ export default function FacilitatorHomePage() {
     // (e.g. facilitator_declared_at on legacy sessions). Cheap;
     // one fetch.
     void refreshUser()
+    // 2026-12-26 — Wait for useAuthUser to hydrate before running
+    // the declaration gate; `user === null` means localStorage read
+    // hasn't landed yet. Without this, the first-render null falsely
+    // triggers the redirect to /facilitator/profile for every real
+    // facilitator. `user` is in the deps array so the effect re-runs
+    // after hydration.
+    if (user === null) return
     // Gate: declaration not yet confirmed = bounce to profile page.
-    if (!user?.facilitator_declared_at) {
+    if (!user.facilitator_declared_at) {
       router.replace('/facilitator/profile')
       return
     }
@@ -65,7 +72,8 @@ export default function FacilitatorHomePage() {
         setTrainingCount((r.data as unknown[]).length)
       }).catch(() => {}),
     ]).finally(() => setLoading(false))
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
 
   return (
     <div className="min-h-screen bg-[#F5F0E8]">
